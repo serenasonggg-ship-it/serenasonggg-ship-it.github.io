@@ -239,6 +239,12 @@ export const content: Record<Lang, Content> = {
       cta: '联系我',
       items: [
         {
+          metric: 'CHI 2027',
+          title: 'Relational AI Safety',
+          description: '已入选 CHI 2027 Relational AI Safety 工作坊。',
+          link: 'https://relationalaisafety.org/',
+        },
+        {
           metric: 'CSCW',
           title: 'Do LLMs Read for Free? Auditing the Open Access Bias in AI-Mediated Science',
           description: '已发表 · CCF-A。审计大模型在科研知识中介中对开放获取文献的系统性偏向。',
@@ -454,6 +460,12 @@ export const content: Record<Lang, Content> = {
         'I study how AI reshapes the way people access knowledge and collaborate — building LLM evaluation systems in industry, and testing AI’s social impact through algorithmic audits and empirical research in academia.',
       cta: 'Get in touch',
       items: [
+        {
+          metric: 'CHI 2027',
+          title: 'Relational AI Safety',
+          description: 'Accepted to the CHI 2027 Relational AI Safety Workshop.',
+          link: 'https://relationalaisafety.org/',
+        },
         {
           metric: 'CSCW',
           title: 'Do LLMs Read for Free? Auditing the Open Access Bias in AI-Mediated Science',
