@@ -137,8 +137,8 @@ export const content: Record<Lang, Content> = {
             },
             {
               label: '在投',
-              headline: 'ICLR、CHI、CVPR、New Media & Society',
-              detail: '覆盖信念—行动一致性、AI 评论与创作者产出、3D 空间时间推理，以及文生图偏见审计。',
+              headline: 'ICLR、CVPR、New Media & Society',
+              detail: '覆盖信念—行动一致性、3D 空间时间推理，以及文生图偏见审计。',
             },
           ],
         },
@@ -240,8 +240,9 @@ export const content: Record<Lang, Content> = {
       items: [
         {
           metric: 'CHI 2027',
-          title: 'Relational AI Safety',
-          description: '已入选 CHI 2027 Relational AI Safety 工作坊。',
+          title:
+            'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
+          description: '已录用 · Relational AI Safety 工作坊。区分评论来源，研究 AI 原生社交平台上人类评论与 AI 评论对创作者持续产出的不同影响。',
           link: 'https://relationalaisafety.org/',
         },
         {
@@ -274,12 +275,6 @@ export const content: Record<Lang, Content> = {
           title:
             'Belief Elicitation Is an Intervention: Measuring and Manufacturing Belief-Action Consistency in Language Models',
           description: '在投 · CCF-A。揭示「询问模型信念」本身即是一种干预，并提出度量与塑造语言模型信念—行动一致性的方法。',
-        },
-        {
-          metric: 'CHI',
-          title:
-            'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
-          description: '在投 · CCF-A。区分评论来源，研究 AI 原生社交平台上人类评论与 AI 评论对创作者持续产出的不同影响。',
         },
         {
           metric: 'NM&S',
@@ -359,8 +354,8 @@ export const content: Record<Lang, Content> = {
             },
             {
               label: 'In review',
-              headline: 'ICLR, CHI, CVPR, and New Media & Society',
-              detail: 'Belief-action consistency, AI comments and creator output, 3D spatial-temporal reasoning, and text-to-image bias audits.',
+              headline: 'ICLR, CVPR, and New Media & Society',
+              detail: 'Belief-action consistency, 3D spatial-temporal reasoning, and text-to-image bias audits.',
             },
           ],
         },
@@ -462,8 +457,9 @@ export const content: Record<Lang, Content> = {
       items: [
         {
           metric: 'CHI 2027',
-          title: 'Relational AI Safety',
-          description: 'Accepted to the CHI 2027 Relational AI Safety Workshop.',
+          title:
+            'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
+          description: 'Accepted to the Relational AI Safety Workshop. Separates feedback by source to study how human and AI comments differently shape creators’ sustained output on an AI-native social platform.',
           link: 'https://relationalaisafety.org/',
         },
         {
@@ -496,12 +492,6 @@ export const content: Record<Lang, Content> = {
           title:
             'Belief Elicitation Is an Intervention: Measuring and Manufacturing Belief-Action Consistency in Language Models',
           description: 'Under review · CCF-A. Shows that asking a model what it believes is itself an intervention, and introduces methods to measure and shape belief-action consistency in language models.',
-        },
-        {
-          metric: 'CHI',
-          title:
-            'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
-          description: 'Under review · CCF-A. Separates feedback by source to study how human and AI comments differently shape creators’ sustained output on an AI-native social platform.',
         },
         {
           metric: 'NM&S',
