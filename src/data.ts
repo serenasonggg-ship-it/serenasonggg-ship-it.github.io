@@ -260,14 +260,14 @@ export const content: Record<Lang, Content> = {
           metric: 'arXiv',
           title:
             'Same Sentence, Different Construct: Identity-Swapped Rationales Reveal Measurement Non-Invariance in LLM Hate Speech Classifiers',
-          description: '预印本 · 共同第一作者。用身份对调的理由文本检验 LLM 仇恨言论分类器是否对不同群体测量同一构念。',
+          description: '2026.11 arXiv 预印本 · 共同第一作者。在 421 个句式模板中仅替换身份词，比较七类群体。两款分类器对针对女性的仇恨言论分别多漏判 8.3 和 4.4 个百分点。',
           link: 'https://arxiv.org/abs/2611.02491',
         },
         {
           metric: 'arXiv',
           title:
             'When the Text Is Silent: Memory Shortcuts and the Validity of LLM Annotation under Evidence Insufficiency',
-          description: '预印本 · 共同第一作者。揭示证据不足时 LLM 标注会依赖记忆捷径，从而威胁标注效度。',
+          description: '2026.11 arXiv 预印本 · 共同第一作者。用 995 位知名人物构造反事实文本，检验模型在缺少文本证据时是否会用记忆补标签。此类标签中，98.6% 符合人物事实，文本均未提供依据。',
           link: 'https://arxiv.org/abs/2611.02273',
         },
         {
@@ -477,14 +477,14 @@ export const content: Record<Lang, Content> = {
           metric: 'arXiv',
           title:
             'Same Sentence, Different Construct: Identity-Swapped Rationales Reveal Measurement Non-Invariance in LLM Hate Speech Classifiers',
-          description: 'Preprint · co-first author. Tests whether LLM hate-speech classifiers measure the same construct across identity groups via identity-swapped rationales.',
+          description: 'Nov 2026 arXiv preprint · co-first author. Across 421 templates and seven groups, changing only the identity term revealed excess false-negative rates of 8.3 and 4.4 percentage points for abuse targeting women in two classifiers.',
           link: 'https://arxiv.org/abs/2611.02491',
         },
         {
           metric: 'arXiv',
           title:
             'When the Text Is Silent: Memory Shortcuts and the Validity of LLM Annotation under Evidence Insufficiency',
-          description: 'Preprint · co-first author. Shows that under thin evidence, LLM annotators lean on memory shortcuts that threaten annotation validity.',
+          description: 'Nov 2026 arXiv preprint · co-first author. A counterfactual audit using 995 public figures found that when text lacked evidence, models filled in labels from memory. Of those labels, 98.6% were factually accurate about the namesake and none had textual support.',
           link: 'https://arxiv.org/abs/2611.02273',
         },
         {
