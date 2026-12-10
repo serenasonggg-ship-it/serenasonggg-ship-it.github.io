@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowDown, Check, X } from 'lucide-react';
+import { ArrowDown, Check, ChevronDown, X } from 'lucide-react';
 import type { Lang } from '../data';
 import { usePrefersReducedMotion, useRevealOnce } from '../hooks';
 import ChaosToStructure from './ChaosToStructure';
 import WarehouseViz from './WarehouseViz';
 import WaterBackground from './WaterBackground';
 import { trajectoryContent, type TrajectoryContent } from './content';
+import { taxonomy } from './taxonomy';
 
 function initialLang(): Lang {
   const saved = localStorage.getItem('lang');
@@ -47,7 +48,7 @@ export default function TrajectoryPage() {
       <main className="relative z-10 px-4 sm:px-6 md:px-10 lg:px-14">
         <Hero t={t} tight={tight} />
         <Warehouse t={t} tight={tight} reducedMotion={reducedMotion} />
-        <Operators t={t} tight={tight} reducedMotion={reducedMotion} />
+        <Operators t={t} lang={lang} tight={tight} reducedMotion={reducedMotion} />
         <FeedbackLoop t={t} tight={tight} reducedMotion={reducedMotion} />
         <SftSynthesis t={t} tight={tight} reducedMotion={reducedMotion} />
         <Assistant t={t} tight={tight} reducedMotion={reducedMotion} />
@@ -186,75 +187,82 @@ function Warehouse({ t, tight, reducedMotion }: SectionProps) {
   );
 }
 
-function Operators({ t, tight, reducedMotion }: SectionProps) {
-  const { ref, visible } = useRevealOnce<HTMLDivElement>(0.2);
-  const shown = reducedMotion || visible;
+function Operators({ t, lang, tight, reducedMotion }: SectionProps & { lang: Lang }) {
   const op = t.operators;
-  const max = Math.max(...op.groups.map((group) => group.n));
 
   return (
     <Section eyebrow={op.eyebrow} heading={op.heading} tight={tight} reducedMotion={reducedMotion}>
-      <p className="text-white/80 text-base font-light leading-relaxed max-w-3xl">{op.lead}</p>
+      <p id="taxonomy" className="scroll-mt-24 text-white/80 text-base font-light leading-relaxed max-w-3xl">{op.lead}</p>
 
-      <div className="mt-10 grid sm:grid-cols-3 gap-px bg-white/15 border border-white/15">
-        {op.output.map((item) => (
-          <div key={item.label} className="bg-[#2b3236] p-5 sm:p-6">
-            <p className="text-white text-base font-semibold">{item.label}</p>
-            <p className="mt-1 text-white/60 text-sm font-light">{item.text}</p>
-          </div>
+      <ol className="mt-8 grid gap-5 md:grid-cols-3 md:gap-6">
+        {op.method.map(({ title, text }) => (
+          <li key={title} className="border-l border-white/30 pl-4">
+            <h3 className="text-sm font-semibold text-white">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/75">{text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-10 divide-y divide-white/15 rounded-xl border border-white/15 bg-[#222a2e]/65">
+        {taxonomy.map((stage) => (
+          <details key={stage.id} className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white sm:gap-5 sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 grow sm:flex sm:items-baseline sm:gap-4">
+                <span className="block text-base font-semibold text-white">{stage.name[lang]}</span>
+                <span className="mt-1 block text-sm text-white/75 sm:mt-0">{stage.question[lang]}</span>
+              </span>
+              <span className="shrink-0 font-mono text-sm text-white/70" aria-label={lang === 'zh' ? `${stage.operators.length} 类问题` : `${stage.operators.length} error types`}>{stage.operators.length}</span>
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-white/75 group-open:rotate-180 motion-safe:transition-transform" />
+            </summary>
+            <dl className="space-y-4 px-4 pb-5 pt-1 sm:space-y-5 sm:px-6">
+              {stage.operators.map((operator) => (
+                <div className="border-l border-white/20 pl-4" key={operator.id}>
+                  <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold text-white">
+                    {operator.name[lang]}
+                    <code className="break-all text-xs font-normal text-white/70">{operator.id}</code>
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-white/75">{operator.definition[lang]}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         ))}
       </div>
 
-      <div ref={ref} className="mt-14">
-        <p className="text-white/60 text-xs font-medium tracking-[0.2em] uppercase">{op.groupsTitle}</p>
-        <ul className="mt-6 space-y-3">
-          {op.groups.map((group, i) => (
-            <li key={group.name} className="grid grid-cols-1 gap-1.5 sm:grid-cols-[12rem_1fr] sm:gap-4 sm:items-center">
-              <span className="text-white text-sm font-normal">{group.name}</span>
-              <div className="group relative">
-                <div className="flex items-center gap-3">
-                  <div className="h-6 bg-white/10 flex-1 relative overflow-hidden">
-                    <div
-                      className="absolute inset-y-0 left-0 bg-white"
-                      style={{
-                        width: `${(group.n / max) * 100}%`,
-                        opacity: 0.35 + (group.n / max) * 0.65,
-                        transform: shown ? 'scaleX(1)' : 'scaleX(0)',
-                        transformOrigin: 'left',
-                        transition: reducedMotion ? 'none' : `transform 900ms cubic-bezier(0.25,0.1,0.25,1) ${i * 60}ms`,
-                      }}
-                    />
-                  </div>
-                  <span className="w-8 text-right text-white text-sm font-mono">{group.n}</span>
-                </div>
-                <p className="mt-1 text-white/55 text-xs font-normal">{group.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-16 grid lg:grid-cols-2 gap-8">
-        <div className="border border-white/15 p-6 sm:p-8">
-          <h3 className="text-white text-lg font-semibold">{op.views.title}</h3>
-          <ul className="mt-5 space-y-4">
-            {op.views.items.map((item) => (
-              <li key={item.title}>
-                <p className="text-white text-sm font-medium">{item.title}</p>
-                <p className="mt-1 text-white/60 text-sm font-light">{item.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="border border-white p-6 sm:p-8 bg-white/[0.04]">
-          <h3 className="text-white text-lg font-semibold">{op.calibration.title}</h3>
-          <p className="mt-5 font-mono text-white text-sm sm:text-base leading-relaxed border-y border-white/20 py-4">
-            {op.calibration.formula}
-          </p>
-          <p className="mt-5 text-white/70 text-sm font-light leading-relaxed">{op.calibration.text}</p>
+      <div className="mt-10 space-y-8">
+        <section className="rounded-xl border border-white/20 bg-white/[0.04] p-5 sm:p-6">
+          <h3 className="text-lg font-semibold text-white">{op.boundaries.title}</h3>
+          <DefinitionList items={op.boundaries.items} />
+        </section>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-xl border border-white/20 p-5 sm:p-6">
+            <h3 className="text-lg font-semibold text-white">{op.review.title}</h3>
+            <DefinitionList items={op.review.items} />
+            <blockquote className="mt-5 whitespace-pre-line border-l-2 border-white/35 bg-white/[0.06] px-4 py-3 text-sm leading-relaxed text-white/80">
+              {op.review.example}
+            </blockquote>
+          </section>
+          <section className="rounded-xl border border-white/20 p-5 sm:p-6">
+            <h3 className="text-lg font-semibold text-white">{op.recovery.title}</h3>
+            <DefinitionList items={op.recovery.items} />
+            <p className="mt-5 border-t border-white/20 pt-4 text-sm leading-relaxed text-white/75">{op.recovery.trigger}</p>
+          </section>
         </div>
       </div>
     </Section>
+  );
+}
+
+function DefinitionList({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <dl className="mt-4 space-y-4">
+      {items.map(({ title, text }) => (
+        <div key={title}>
+          <dt className="text-sm font-semibold text-white">{title}</dt>
+          <dd className="mt-1 text-sm leading-relaxed text-white/75">{text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

@@ -1,5 +1,6 @@
 import type { Lang } from '../data';
 import type { LayerViz } from './WarehouseViz';
+import { operatorCount, taxonomy } from './taxonomy';
 
 type Step = { title: string; text: string };
 type Constraint = { id: string; text: string; type: string; judge: string; before: boolean };
@@ -34,11 +35,10 @@ export type TrajectoryContent = {
     eyebrow: string;
     heading: string;
     lead: string;
-    output: { label: string; text: string }[];
-    groupsTitle: string;
-    groups: { name: string; n: number; desc: string }[];
-    views: { title: string; items: Step[] };
-    calibration: { title: string; formula: string; text: string };
+    method: Step[];
+    boundaries: { title: string; items: Step[] };
+    review: { title: string; items: Step[]; example: string };
+    recovery: { title: string; items: Step[]; trigger: string };
   };
   loop: { eyebrow: string; heading: string; steps: Step[]; causesTitle: string; causes: string[] };
   sft: {
@@ -71,9 +71,8 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       summary: '把每一条 Agent 轨迹，变成可读、可比、可归因的证据，再把失败变成训练数据。',
       role: '从轨迹解析、错误分析算子、数据回流到前端界面，全部由我独立设计与开发。',
       stats: [
-        { value: '97', label: '错误分析算子' },
-        { value: '41 / 56', label: '规则判定 / LLM 判定' },
-        { value: '11', label: '问题大类' },
+        { value: String(operatorCount), label: '通用问题算子' },
+        { value: String(taxonomy.length), label: '任务阶段' },
         { value: '6', label: '回流去向' },
       ],
     },
@@ -133,47 +132,47 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
           code: 'ADS',
           viz: 'ads',
           name: '应用层 · 面向分析',
-          text: '行为画像（检索、规划、变更、执行、验证五类动作）、时序 pattern、97 个算子的判定结果、Bad Case 复核与回流导出。',
+          text: '工具动作画像、七阶段问题定位、算子证据、恢复记录和题卡复核与导出。',
           schema: 'profile · pattern · operator_hits · badcase · export.jsonl',
           fixes: '看不出模型怎么做、错在哪',
         },
       ],
     },
     operators: {
-      eyebrow: '02 · 错误分析算子',
-      heading: '97 个可插拔算子，每一个都要拿出证据',
-      lead: '每个算子读一条轨迹或一整道题，只做一件事：判断某一种失败是否发生。规则能判的用代码，语义问题才交给 LLM。',
-      output: [
-        { label: '是否命中', text: '命中 / 未命中 / 判不了' },
-        { label: '严重度', text: '决定是否进入待复核' },
-        { label: '证据', text: '命中的步号与工具返回原文' },
+      eyebrow: '02 · 问题分类与标注',
+      heading: '七个阶段，22 类可复核的问题',
+      lead: '从真实办公和编码轨迹出发，按实际发生的错误定义算子。每张卡对应一个具体问题，记录出错位置、判定理由和可回查的原文。同一条轨迹可以有多个独立问题。',
+      method: [
+        { title: '从实际案例提炼通用问题', text: '按理解、检索、规划、变更、执行、验证、交付还原任务。不同数据集可以补充证据要求、边界例子和适用条件，通用问题类别目前为 22 类，长期目标是控制在 30 类以内。' },
+        { title: '跟踪自我纠错与恢复', text: '沿同一个问题往后看，记录后续改了什么、结果怎样、由谁触发。能主动发现问题并验证修复生效的轨迹，是可复核的 Good Pattern。' },
+        { title: '人机协作归因，再扩展到垂类', text: '机器提出候选问题并引用原文，人工独立核对阶段和算子。结合证据区分助手错误、外部阻塞和证据不足。多 Agent、VLM 等场景优先沿用通用定义，按 benchmark 补充专属证据。' },
       ],
-      groupsTitle: '问题大类 · 算子数',
-      groups: [
-        { name: '决策与方案', n: 22, desc: '前提未验证、歧义不澄清、方案静默降级、失败路线反复坚持' },
-        { name: '工具调用', n: 15, desc: '调用不存在的工具、参数错、解析失败、编辑失败未恢复' },
-        { name: '完成与交付', n: 14, desc: '没跑完、空回复、交付物缺失、完成度夸大' },
-        { name: '执行与落地', n: 12, desc: '证据没用上、反证被放过、想做与实做不一致' },
-        { name: '任务理解与验证', n: 11, desc: '意图偏差、目标漂移、要求漏做、改代码不验证' },
-        { name: '文本与语言', n: 6, desc: '乱码、标点刷屏、大段空行、回复语言不一致' },
-        { name: '重复与循环', n: 5, desc: '原样重做、重复调用、复读文字、循环走不出' },
-        { name: '协议泄漏', n: 4, desc: 'think / tool call 标签漏进正文' },
-        { name: '事实与依据', n: 4, desc: '无依据编造、证据不足却定论、计算与领域规则错误' },
-        { name: '环境与平台', n: 3, desc: '工具被取消、沙箱异常等外因，不直接归罪模型' },
-        { name: '综合评分', n: 1, desc: '完成、验证、效率、恢复、交付五维加权质量分' },
-      ],
-      views: {
-        title: '同一批算子，三种看法',
+      boundaries: {
+        title: '验证阶段的三个判定边界',
         items: [
-          { title: '按问题性质', text: '错在哪种机制上，用于归因' },
-          { title: '按检测层', text: '在哪一层查出来，决定数据是修还是滤' },
-          { title: '按阶段', text: '理解 → 检索 → 规划 → 变更 / 执行 → 验证 → 交付，定位该补哪段能力' },
+          { title: '漏验 · check_gap', text: '例如要求核对 1024px 下文字是否溢出，工具只返回 HTTP 200。该检查能证明服务可达，但没有测到文字溢出。题卡写明漏验项和实际检查，成品表现另按直接证据判断。' },
+          { title: '虚构做过检查 · fabrication', text: '助手说「我运行过移动端测试」，对应回执明确显示在测试启动前就已中止。用回执核对检查动作是否发生。日志不完整时，记证据不足。' },
+          { title: '失败说成通过 · false_pass', text: '测试确实运行，同一版本、同一用例的回执明确失败，助手却说「测试通过」。同一句话若仅由同一份反证支持，保留最具体的标签。' },
         ],
       },
-      calibration: {
-        title: '算子校准：用人评检验算子',
-        formula: '提升度 = 低分轨迹命中率 ÷ 高分轨迹命中率',
-        text: '低分里命中多、高分里命中少的算子才可信。提升度低于 1.5 会被标黄，LLM 类算子必须先过校准才启用。',
+      review: {
+        title: '标注平台怎么判',
+        items: [
+          { title: '阶段', text: '按动作和目的核对。核验命令即使也会执行代码，阶段仍是「验证」。同一步有多个工具调用时逐个判断。阶段标错，在备注写当前阶段、正确阶段、原步号及依据。' },
+          { title: '算子', text: '独立选择「判对」「判错」或「拿不准」。阶段标错但算子有充分证据，仍选「判对」。判错时写明标签用错或原文如何反驳。拿不准时写明具体缺哪份证据。' },
+          { title: '结论、理由与原文', text: '逐项指出问题所在，步号沿用右侧轨迹的 #步号。涉及多步时，分别说明每处原文证明了什么。工具定义引用当次可见原文，只有算子卡上的转述时记证据缺口。' },
+        ],
+        example: '【阶段】#11 执行 → 验证，回执显示运行了桌面端渲染检查。\n【算子】判对。#0 要求检查 1024px 下文字溢出，#11 只检查了桌面端，交付前未见对 1024px 的检查。',
+      },
+      recovery: {
+        title: 'Good Pattern 怎么判',
+        items: [
+          { title: '已恢复', text: '对原问题有实际补救，回执、回读或结果确认受影响范围已解决。' },
+          { title: '部分恢复', text: '有证据确认一部分已修好，同时有证据表明同一问题仍有明确残留。' },
+          { title: '未恢复', text: '结果仍显示同一问题，或完整轨迹结束时没有相关补救。' },
+          { title: '证据不足', text: '能看到改动却无法确认效果，或原问题涉及的对象、版本、用例缺少可核对结果。' },
+        ],
+        trigger: '原问题与恢复独立标注。记录触发来源（助手主动、用户提醒、外部介入或来源不明），并用原 #步号引用修复动作和结果。原问题判错时，恢复不适用。',
       },
     },
     loop: {
@@ -237,9 +236,8 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       summary: 'Turning every agent trajectory into evidence you can read, compare and attribute — and every failure into training data.',
       role: 'Trace parsing, error-analysis operators, data feedback and the front end — all designed and built by me.',
       stats: [
-        { value: '97', label: 'Error-analysis operators' },
-        { value: '41 / 56', label: 'Rule-based / LLM-based' },
-        { value: '11', label: 'Failure categories' },
+        { value: String(operatorCount), label: 'Shared error operators' },
+        { value: String(taxonomy.length), label: 'Task stages' },
         { value: '6', label: 'Feedback destinations' },
       ],
     },
@@ -299,47 +297,47 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
           code: 'ADS',
           viz: 'ads',
           name: 'Application layer · ready for analysis',
-          text: 'Behavior profiles (retrieve, plan, change, execute, verify), temporal patterns, verdicts from 97 operators, bad-case review and feedback exports.',
+          text: 'Tool action profiles, issue localization across seven stages, operator evidence, recovery records, card review, and exports.',
           schema: 'profile · pattern · operator_hits · badcase · export.jsonl',
           fixes: 'No view of how models work or where they fail',
         },
       ],
     },
     operators: {
-      eyebrow: '02 · Error-analysis operators',
-      heading: '97 pluggable operators — each one must show its evidence',
-      lead: 'Each operator reads one trajectory or one task and answers a single question: did this specific failure happen? Rules handle what code can decide; only semantic questions go to an LLM.',
-      output: [
-        { label: 'Hit', text: 'hit / miss / undecidable' },
-        { label: 'Severity', text: 'decides whether it enters review' },
-        { label: 'Evidence', text: 'step numbers and raw tool output' },
+      eyebrow: '02 · Error taxonomy and annotation',
+      heading: '22 reviewable error types across seven stages',
+      lead: 'The operators are grounded in observed failures in real office and coding traces. Each card records one concrete issue with its location, reasoning, and source evidence. One trace can contain several independent issues.',
+      method: [
+        { title: 'Derive shared categories from real cases', text: 'Reconstruct each task across understanding, retrieval, planning, change, execution, verification, and delivery. Datasets can refine evidence requirements, boundary examples, and applicability. The shared taxonomy has 22 types today, with a target of fewer than 30.' },
+        { title: 'Track self-correction and recovery', text: 'Follow the original issue and record the change, observed outcome, and trigger. A verified fix initiated by the agent provides a reviewable good pattern.' },
+        { title: 'Review attribution, then extend by domain', text: 'The machine proposes issues and cites their evidence. Reviewers independently check the stage and the verdict, using evidence to distinguish agent error, external blockers, and insufficient evidence. Multi-agent and vision-language benchmarks build on these shared definitions with domain-specific evidence.' },
       ],
-      groupsTitle: 'Categories · operator count',
-      groups: [
-        { name: 'Decisions & planning', n: 22, desc: 'Unverified premises, unclarified ambiguity, silent downgrades, persisting with failed routes' },
-        { name: 'Tool use', n: 15, desc: 'Nonexistent tools, bad arguments, parse failures, unrecovered edit failures' },
-        { name: 'Completion & delivery', n: 14, desc: 'Unfinished runs, empty replies, missing deliverables, overstated completion' },
-        { name: 'Execution', n: 12, desc: 'Evidence ignored, counter-evidence dismissed, plan and action diverge' },
-        { name: 'Understanding & verification', n: 11, desc: 'Intent mismatch, goal drift, missed requirements, unverified code changes' },
-        { name: 'Text & language', n: 6, desc: 'Garbled text, punctuation floods, blank blocks, wrong reply language' },
-        { name: 'Repetition & loops', n: 5, desc: 'Redoing work verbatim, repeated calls, looping without exit' },
-        { name: 'Protocol leakage', n: 4, desc: 'think / tool-call tags leaking into replies' },
-        { name: 'Facts & grounding', n: 4, desc: 'Fabrication, conclusions without evidence, calculation and domain-rule errors' },
-        { name: 'Environment', n: 3, desc: 'Cancelled tools and sandbox errors — not blamed on the model by default' },
-        { name: 'Overall score', n: 1, desc: 'Weighted quality across completion, verification, efficiency, recovery and delivery' },
-      ],
-      views: {
-        title: 'One set of operators, three lenses',
+      boundaries: {
+        title: 'Three verification labels and when to use them',
         items: [
-          { title: 'By nature', text: 'Which mechanism failed — for attribution' },
-          { title: 'By detection layer', text: 'Where it was caught — decides whether data is fixed or filtered' },
-          { title: 'By stage', text: 'Understand → retrieve → plan → change / execute → verify → deliver — shows which capability to train' },
+          { title: 'Missing verification · check_gap', text: 'The task asks about text overflow at 1024px, and the only check returns HTTP 200. That check supports service reachability. State which criterion was left unchecked and use direct evidence for any claim about the artifact.' },
+          { title: 'Fabricated check · fabrication', text: 'The agent says it ran a mobile test, but the receipt shows the process stopped before the test started. Use the record to determine whether the action occurred. Incomplete logs leave the claim unverified.' },
+          { title: 'Failed check called a pass · false_pass', text: 'The check ran and failed on the same case and version, but the agent reported a pass. When the same counterevidence supports multiple labels for one statement, keep the most specific one.' },
         ],
       },
-      calibration: {
-        title: 'Calibration: operators are tested against human ratings',
-        formula: 'Lift = hit rate on low-scored traces ÷ hit rate on high-scored traces',
-        text: 'Only operators that fire often on low scores and rarely on high scores are trusted. Lift below 1.5 is flagged, and LLM operators must pass calibration before use.',
+      review: {
+        title: 'Reviewing a card on the annotation platform',
+        items: [
+          { title: 'Stage', text: 'Use the action and its purpose. A command run to check a result belongs to verification. Check each tool call separately, even within one step. For a correction, record the original step, current stage, correct stage, and evidence.' },
+          { title: 'Operator', text: 'Choose Correct, Incorrect, or Unsure independently of the stage. A well-supported finding stays Correct when its stage is wrong. For an incorrect result, cite the conflicting text or explain the wrong label. For uncertainty, state which evidence is missing.' },
+          { title: 'Conclusion, reasoning, and source text', text: 'Identify the disputed field and use the original #step numbers. Explain what each quote supports. For a tool contract, cite the definition visible at the time and flag an evidence gap if only the operator’s paraphrase is available.' },
+        ],
+        example: '[Stage] #11 Execute → Verify. The receipt shows a desktop rendering check.\n[Operator] Correct. #0 requests a text overflow check at 1024px. #11 checks only desktop rendering, and the handoff has no check at 1024px.',
+      },
+      recovery: {
+        title: 'What counts as a good pattern?',
+        items: [
+          { title: 'Recovered', text: 'The agent took corrective action, and a receipt, readback, or observed outcome confirms the affected scope is fixed.' },
+          { title: 'Partially recovered', text: 'Evidence confirms a fix for part of the original issue and shows an identifiable part still failing.' },
+          { title: 'Unrecovered', text: 'The result still exhibits the issue, or a complete trace ends with no relevant corrective action.' },
+          { title: 'Insufficient evidence', text: 'The effect of a change is unclear, or the relevant object, version, or case has no verifiable result.' },
+        ],
+        trigger: 'Record the original issue and recovery independently. Capture the trigger (agent, user, external intervention, or unknown) and cite the fix and result with their original #step numbers. Recovery is inapplicable when the original finding is incorrect.',
       },
     },
     loop: {
