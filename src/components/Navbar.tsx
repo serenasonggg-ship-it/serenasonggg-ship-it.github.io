@@ -24,6 +24,7 @@ export default function Navbar({ t, onToggleLang }: Props) {
     { label: t.nav.timeline, href: '#timeline' },
     { label: t.nav.projects, href: '#projects' },
     { label: t.nav.achievements, href: '#achievements' },
+    { label: t.nav.skills, href: '#skills' },
     { label: t.nav.contact, href: '#contact' },
   ];
 
@@ -38,7 +39,7 @@ export default function Navbar({ t, onToggleLang }: Props) {
           <span className="text-white text-base font-medium tracking-tight">{t.hero.name}</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-8 text-white/80 text-sm font-light">
+        <div className="hidden md:flex items-center gap-4 lg:gap-8 text-white/80 text-sm font-light">
           {links.map((link) => (
             <a key={link.href} href={link.href} className="hover:text-white transition-colors cursor-pointer">
               {link.label}

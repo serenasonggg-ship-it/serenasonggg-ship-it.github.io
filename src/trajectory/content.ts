@@ -73,7 +73,7 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       stats: [
         { value: String(operatorCount), label: '通用问题算子' },
         { value: String(taxonomy.length), label: '任务阶段' },
-        { value: '6', label: '回流去向' },
+        { value: '93.15%', label: '机评与人评一致率' },
       ],
     },
     warehouse: {
@@ -180,7 +180,7 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       heading: '算子只负责发现，结论要经过复核',
       steps: [
         { title: '统计', text: '漏斗、信号 × 模型热力图、算子校准，以及题目健康度：全员失败、高区分度、已饱和。' },
-        { title: '复核', text: '在同一处看题面、人评与算子证据，判定归因与失败模式。复核结论独立存储，算子重算不会覆盖人工判断。' },
+        { title: '复核', text: '三人交叉标注复核算子结论，机评与人评一致率达 93.15%。人工结论与机评结果独立存储。' },
         { title: '回流', text: '按去向打包：训练集（负样本、偏好对、改写 SFT）或评测集（能力集、回归集），导出 JSONL。' },
       ],
       causesTitle: '归因对象',
@@ -238,7 +238,7 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       stats: [
         { value: String(operatorCount), label: 'Shared error operators' },
         { value: String(taxonomy.length), label: 'Task stages' },
-        { value: '6', label: 'Feedback destinations' },
+        { value: '93.15%', label: 'Machine–human agreement' },
       ],
     },
     warehouse: {
@@ -345,7 +345,7 @@ export const trajectoryContent: Record<Lang, TrajectoryContent> = {
       heading: 'Operators find candidates; people confirm the verdict',
       steps: [
         { title: 'Measure', text: 'Funnels, signal × model heatmaps, operator calibration and task health: all-fail, highly discriminative or saturated.' },
-        { title: 'Review', text: 'Task, human ratings and operator evidence in one place to settle attribution and failure mode. Reviews are stored separately, so re-running operators never overwrites human judgment.' },
+        { title: 'Review', text: 'Three annotators cross-reviewed the operator findings, reaching 93.15% machine–human agreement. Human judgments are stored separately from automated results.' },
         { title: 'Feed back', text: 'Package by destination — training sets (negatives, preference pairs, rewritten SFT) or eval sets (capability, regression) — exported as JSONL.' },
       ],
       causesTitle: 'Attributed to',

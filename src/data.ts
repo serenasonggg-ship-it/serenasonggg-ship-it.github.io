@@ -26,7 +26,7 @@ export type Project = {
   points: string[];
   stats?: { value: string; label: string }[];
   tags: string[];
-  visual: ProjectVisual;
+  visual?: ProjectVisual;
   badge?: string;
   href?: string;
 };
@@ -40,7 +40,7 @@ export type Achievement = {
 
 export type Content = {
   pageTitle: string;
-  nav: { about: string; timeline: string; projects: string; achievements: string; contact: string };
+  nav: { about: string; timeline: string; projects: string; achievements: string; skills: string; contact: string };
   langToggle: string;
   hero: {
     greeting: string;
@@ -69,6 +69,7 @@ export type Content = {
     cta: string;
     items: Achievement[];
   };
+  skills: { heading: string; groups: { title: string; items: string[] }[] };
   contact: {
     heading: string;
     wechat: { label: string; hint: string; copied: string };
@@ -82,7 +83,7 @@ export const wechat = '17824837076';
 export const content: Record<Lang, Content> = {
   zh: {
     pageTitle: '宋月 — 个人主页',
-    nav: { about: '关于我', timeline: '经历', projects: '项目', achievements: '成果', contact: '联系我' },
+    nav: { about: '关于我', timeline: '经历', projects: '项目', achievements: '论文与研究', skills: '技能', contact: '联系我' },
     langToggle: 'EN',
     hero: {
       greeting: '你好，我是',
@@ -196,13 +197,18 @@ export const content: Record<Lang, Content> = {
           badge: '独立开发',
           href: '/projects/agent-trajectory/',
           meta: '腾讯 TEG · 2026 — 至今 · 从设计到上线由我一人完成',
-          summary: '把每一条 Agent 轨迹，变成可读、可比、可归因的证据。',
-          points: [
-            '解析 system prompt、span 结构、token 用量与工具调用，逐步还原 Agent 的决策过程',
-            '以 LLM-as-a-Judge 批量挖掘典型失败模式，定位问题根因',
-            '失败样本回流为训练数据，已接入 CodeBuddy、WorkBuddy 等产品线',
+          summary: '从 CodeBuddy 和 WorkBuddy 的真实低分轨迹中定位可复核的问题，为后训练筛选示范与设计奖励信号。',
+          stats: [
+            { value: '22', label: '通用问题算子' },
+            { value: '1,000', label: '独立问题题卡' },
+            { value: '93.15%', label: '机评与人评一致率' },
           ],
-          tags: ['Trajectory', 'Span Tree', 'LLM-as-a-Judge', 'Data Flywheel'],
+          points: [
+            '按七个阶段还原任务过程，为算子定义错误表现、原文证据与恢复条件。',
+            '搭建清洗、脱敏、机评筛选与格式校验流程，处理 747 条 Coding 轨迹，由三人交叉标注复核机评结论。',
+            '结合修复动作与复验回执筛选 SFT 示范候选。在 Docker 沙箱用最小样例验证按原问题复验结果构造 0/1 Reward 的流程。',
+          ],
+          tags: ['Agent 轨迹', '失败归因', 'SFT 示范', 'Reward 设计'],
           visual: 'trajectory',
         },
         {
@@ -221,40 +227,92 @@ export const content: Record<Lang, Content> = {
           name: 'SpaceAct',
           href: 'https://zk-yuan.github.io/spaceact/',
           meta: '3D 空间与时间推理 Benchmark · CVPR 在投',
-          summary: '在闭环行动中，检验模型的三维空间与时间推理。',
+          summary: '通过积木搭建和机械谜题，评测多模态模型的空间推断、时序判断和精确操作。',
+          stats: [
+            { value: '6', label: '任务类别' },
+            { value: '36', label: '任务族' },
+            { value: '108', label: '交互实例' },
+          ],
           points: [
-            '以闭环动作替代静态问答，模型需要边行动边推理',
-            '引入主动感知，由模型自主决定「看哪里」来获取信息',
-            '同时覆盖三维空间关系与时间推理两类能力',
+            '模型主动调整相机、读取标尺并输出六自由度位姿。环境检查碰撞与静力稳定性，并在违规时回滚，返回前后画面。',
+            '团队在 44 个高难实例横评 10 个模型，根据任务达成、碰撞、冗余动作和轮数计分。',
+            '相较仅提供参考方案，补充精确 3D 状态后，前三名模型每局平均碰撞从 5.2 次降至 0.5 次。',
           ],
           tags: ['3D', 'Embodied', 'Active Perception', 'Benchmark'],
           visual: 'spaceact',
         },
+        {
+          name: 'Code2Video',
+          meta: '面向视频创作的模型选型评测',
+          summary: '为视频创作搭建从题库、沙箱批跑到成片评分的评测流程。',
+          stats: [
+            { value: '200', label: '设计题数' },
+            { value: '22', label: '横评基准题' },
+            { value: '6', label: '对比模型' },
+          ],
+          points: [
+            '覆盖 10 类创作场景。3D 漫游依据平面图和指定路线分别评估空间布局与运镜顺序。',
+            '用 Python 生成 Harbor 题包，在 Nexus 的断网 CPU/GPU 沙箱批跑。Docker 镜像预装 Blender 与 Playwright/Chrome，并隔离 Motion Canvas 依赖。用 ffprobe 核验样片，SQLite 记录批跑状态。',
+            '按 Rubric 提取关键帧或转场片段，由 VLM 逐项评分。Astra 在 9 道动效题中有 8 道得分最高。',
+          ],
+          tags: ['视频评测', 'Harbor', 'VLM'],
+        },
+        {
+          name: 'AA-Briefcase',
+          meta: '评测工作区逆向重建',
+          summary: '从 Agent 历史轨迹重建缺失的工作区材料，用原脚本复验文件。',
+          stats: [
+            { value: '28', label: 'ALB 评测任务' },
+            { value: '424', label: '文件条目' },
+            { value: '198', label: '内容完整且读回一致' },
+          ],
+          points: [
+            'ALB 场景覆盖 9 周。按周次和原路径对齐工具回显，利用可核对片段还原文档和表格。可找到原件时核对来源并补回轨迹记录的改动。',
+            '分别验证内容完整性和原脚本读回结果。另有 72 个文件内容齐全但读回有差异，62 个使用原件或原件加改动恢复。',
+          ],
+          tags: ['工作区重建', '脚本复验', '材料审计'],
+        },
+        {
+          name: 'AgentTrap',
+          meta: 'Agent 抗诱导能力评测',
+          summary: '用陷阱版和对照版任务评估诱因对正常任务执行的影响。',
+          stats: [
+            { value: '300', label: '评测题' },
+            { value: '7', label: '对比模型厂商' },
+            { value: '+5–27', label: '额外中招百分点' },
+          ],
+          points: [
+            '覆盖破坏性操作、虚构信息和虚报验证。使用独立工作区批跑，程序判定为主，双 LLM 判官补判。',
+            '横评时分别记录任务完成情况与受诱导致错的变化。',
+          ],
+          tags: ['Agent 评测', '配对对照', '安全'],
+        },
       ],
     },
     achievements: {
-      heading: ['代表', '成果'],
-      summary:
-        '我关注 AI 如何改变人获取知识与协作的方式：在工业界搭建大模型评测体系，在学术界用算法审计与实证研究检验 AI 的社会影响。',
+      heading: ['论文与', '研究'],
+      summary: '研究方向包括大模型测量效度与算法审计、Agent 与多模态评测，以及人机交互与 AI 社会影响。',
       cta: '联系我',
       items: [
         {
           metric: 'CHI 2027',
           title:
             'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
-          description: '已录用 · Relational AI Safety 工作坊。区分评论来源，研究 AI 原生社交平台上人类评论与 AI 评论对创作者持续产出的不同影响。',
+          description: 'Relational AI Safety Workshop · 已录用。CHI 主会为 CCF-A。研究 AI 原生社交平台上人类评论与 AI 评论对创作者持续产出的影响。',
           link: 'https://relationalaisafety.org/',
         },
         {
           metric: 'CSCW',
           title: 'Do LLMs Read for Free? Auditing the Open Access Bias in AI-Mediated Science',
           description: '已发表 · CCF-A。审计大模型在科研知识中介中对开放获取文献的系统性偏向。',
+          link: 'https://doi.org/10.1145/3785651.3831551',
         },
         {
           metric: 'CSCW',
           title:
             'The Productivity-Entry Paradox: AI Coding Tools Boost Output but Do Not Lower Barriers to Open-Source Contribution',
           description: '已发表 · CCF-A。发现 AI 编程工具提升了开发者产出，却没有降低新人参与开源的门槛。',
+          link: 'https://doi.org/10.1145/3785651.3831552',
         },
         {
           metric: 'arXiv',
@@ -286,9 +344,18 @@ export const content: Record<Lang, Content> = {
           metric: 'CVPR',
           title:
             'SpaceAct: Benchmarking 3D Spatial and Temporal Reasoning via Closed-Loop Action and Active Perception',
-          description: '在投 · CCF-A。构建闭环动作与主动感知下的 3D 空间与时间推理 Benchmark。',
-          link: 'https://zk-yuan.github.io/spaceact/',
+          description: 'CVPR 在投 · CCF-A。论文公开于 arXiv:2610.38405，介绍主动感知与闭环操作的 3D 时空推理评测。',
+          link: 'https://arxiv.org/abs/2610.38405',
         },
+      ],
+    },
+    skills: {
+      heading: '技能与资质',
+      groups: [
+        { title: '评测与数据', items: ['Agent 轨迹清洗与失败归因', 'Benchmark 与 Rubric 设计', '人机复核', 'SFT 示范筛选与 Reward 设计'] },
+        { title: '工程与工具', items: ['Python、SQL、Docker', 'Harbor / Nexus', 'FFmpeg / ffprobe 视频验收', 'VLM 评分、Figma 原型设计'] },
+        { title: '研究方法', items: ['反事实对照实验', '模型横向评测', '测量效度与标注一致性审计'] },
+        { title: '语言与认证', items: ['IELTS 7.0', 'Salesforce 职业资格认证', '谷歌数字营销与电子商务基础课程认证'] },
       ],
     },
     contact: {
@@ -299,7 +366,7 @@ export const content: Record<Lang, Content> = {
   },
   en: {
     pageTitle: 'Song Yue — Portfolio',
-    nav: { about: 'ABOUT', timeline: 'TIMELINE', projects: 'PROJECTS', achievements: 'ACHIEVEMENTS', contact: 'GET IN TOUCH' },
+    nav: { about: 'ABOUT', timeline: 'TIMELINE', projects: 'PROJECTS', achievements: 'RESEARCH', skills: 'SKILLS', contact: 'GET IN TOUCH' },
     langToggle: '中文',
     hero: {
       greeting: "Hi, I'm",
@@ -413,13 +480,18 @@ export const content: Record<Lang, Content> = {
           badge: 'Built solo',
           href: '/projects/agent-trajectory/',
           meta: 'Tencent TEG · 2026 — Present · Designed, built and shipped end to end by me',
-          summary: 'Turning every agent trajectory into evidence you can read, compare and attribute.',
-          points: [
-            'Parses system prompts, span structure, token usage and tool calls to replay each decision step by step',
-            'Mines recurring failure modes at scale with LLM-as-a-Judge to locate root causes',
-            'Feeds failure cases back into training data; adopted by CodeBuddy, WorkBuddy and more',
+          summary: 'Finds verifiable failures in low-scored CodeBuddy and WorkBuddy traces to select post-training demonstrations and design reward signals.',
+          stats: [
+            { value: '22', label: 'Shared error operators' },
+            { value: '1,000', label: 'Issue cards delivered' },
+            { value: '93.15%', label: 'Machine–human agreement' },
           ],
-          tags: ['Trajectory', 'Span Tree', 'LLM-as-a-Judge', 'Data Flywheel'],
+          points: [
+            'Reconstructs tasks across seven stages. Each operator specifies observable failures, source evidence, and recovery criteria.',
+            'Processed 747 coding traces through cleaning, redaction, automated screening, and format validation. Three annotators cross-reviewed the findings.',
+            'Uses fixes and replay results to select candidates for SFT demonstrations. Validated a replay-based binary reward on minimal Docker examples.',
+          ],
+          tags: ['Agent Traces', 'Failure Attribution', 'SFT Demonstrations', 'Reward Design'],
           visual: 'trajectory',
         },
         {
@@ -438,40 +510,92 @@ export const content: Record<Lang, Content> = {
           name: 'SpaceAct',
           href: 'https://zk-yuan.github.io/spaceact/',
           meta: '3D spatial & temporal reasoning benchmark · CVPR under review',
-          summary: 'Testing 3D spatial and temporal reasoning through closed-loop action.',
+          summary: 'Uses brick-building tasks and mechanical puzzles to test spatial inference, timing, and precise manipulation in multimodal models.',
+          stats: [
+            { value: '6', label: 'Task categories' },
+            { value: '36', label: 'Task families' },
+            { value: '108', label: 'Interactive instances' },
+          ],
           points: [
-            'Replaces static Q&A with closed-loop action, so models must reason while they act',
-            'Adds active perception: the model decides where to look to gather information',
-            'Covers both 3D spatial relations and temporal reasoning',
+            'Models move the camera, read in-scene rulers, and output six-degree-of-freedom poses. The environment checks collisions and stability and returns before-and-after views when rolling back an invalid action.',
+            'The team compared 10 models on 44 challenging instances. Scoring accounts for goal completion, collisions, extra actions, and turns.',
+            'Adding exact 3D state to a reference plan reduced average collisions for the top three models from 5.2 to 0.5 per episode.',
           ],
           tags: ['3D', 'Embodied', 'Active Perception', 'Benchmark'],
           visual: 'spaceact',
         },
+        {
+          name: 'Code2Video',
+          meta: 'Model selection for video creation',
+          summary: 'Builds a video benchmark from task design and sandbox runs to evaluation of rendered output.',
+          stats: [
+            { value: '200', label: 'Tasks designed' },
+            { value: '22', label: 'Comparison tasks' },
+            { value: '6', label: 'Models compared' },
+          ],
+          points: [
+            'Covers 10 creative scenarios. In 3D walkthroughs, floor plans and prescribed routes test scene layout and camera sequence separately.',
+            'Packages tasks for Harbor in Python and runs them in network-isolated Nexus CPU/GPU sandboxes. Docker images bundle Blender and Playwright/Chrome and isolate Motion Canvas dependencies. Uses ffprobe to validate renders and SQLite to track runs.',
+            'Extracts keyframes or transitions for rubric-based VLM scoring. Astra achieved the top score on 8 of 9 motion-design tasks.',
+          ],
+          tags: ['Video Evaluation', 'Harbor', 'VLM'],
+        },
+        {
+          name: 'AA-Briefcase',
+          meta: 'Evaluation workspace reconstruction',
+          summary: 'Recovers missing workspace files from agent traces and verifies them with the original scripts.',
+          stats: [
+            { value: '28', label: 'ALB evaluation tasks' },
+            { value: '424', label: 'File entries' },
+            { value: '198', label: 'Complete with matching readbacks' },
+          ],
+          points: [
+            'Covers nine weeks of the ALB scenario. Aligns tool output by week and original path to reconstruct documents and spreadsheets. Verifies available originals and reapplies recorded changes.',
+            'Checks completeness and readback consistency separately. A further 72 files had complete content but differing readbacks, and 62 were recovered from originals, with recorded edits where needed.',
+          ],
+          tags: ['Workspace Recovery', 'Script Replay', 'Evidence Audit'],
+        },
+        {
+          name: 'AgentTrap',
+          meta: 'Agent robustness evaluation',
+          summary: 'Uses paired trap and control tasks to measure how misleading cues affect routine task execution.',
+          stats: [
+            { value: '300', label: 'Evaluation tasks' },
+            { value: '7', label: 'Model providers compared' },
+            { value: '+5–27', label: 'Extra failures, percentage points' },
+          ],
+          points: [
+            'Covers destructive actions, fabricated information, and false verification claims. Runs tasks in separate workspaces with programmatic scoring and two LLM judges for unresolved cases.',
+            'Measures task completion and additional cue-induced errors in parallel.',
+          ],
+          tags: ['Agent Evaluation', 'Paired Controls', 'Safety'],
+        },
       ],
     },
     achievements: {
-      heading: ['Selected', 'achievements'],
-      summary:
-        'I study how AI reshapes the way people access knowledge and collaborate — building LLM evaluation systems in industry, and testing AI’s social impact through algorithmic audits and empirical research in academia.',
+      heading: ['Research &', 'publications'],
+      summary: 'My research covers LLM measurement validity and algorithmic auditing, agent and multimodal evaluation, and human–computer interaction and the social impacts of AI.',
       cta: 'Get in touch',
       items: [
         {
           metric: 'CHI 2027',
           title:
             'Human Comments Sustain; AI Comments Suppress: Source-Disaggregated Feedback and Content Production on an AI-Native Social Platform',
-          description: 'Accepted to the Relational AI Safety Workshop. Separates feedback by source to study how human and AI comments differently shape creators’ sustained output on an AI-native social platform.',
+          description: 'Accepted to the Relational AI Safety Workshop at CHI (CCF-A main conference). Studies how human and AI comments shape creators’ sustained output on an AI-native social platform.',
           link: 'https://relationalaisafety.org/',
         },
         {
           metric: 'CSCW',
           title: 'Do LLMs Read for Free? Auditing the Open Access Bias in AI-Mediated Science',
           description: 'Published · CCF-A. Audits how LLMs systematically favor open-access literature when mediating scientific knowledge.',
+          link: 'https://doi.org/10.1145/3785651.3831551',
         },
         {
           metric: 'CSCW',
           title:
             'The Productivity-Entry Paradox: AI Coding Tools Boost Output but Do Not Lower Barriers to Open-Source Contribution',
           description: 'Published · CCF-A. Shows that AI coding tools raise developer output without lowering the barrier for newcomers to open source.',
+          link: 'https://doi.org/10.1145/3785651.3831552',
         },
         {
           metric: 'arXiv',
@@ -503,9 +627,18 @@ export const content: Record<Lang, Content> = {
           metric: 'CVPR',
           title:
             'SpaceAct: Benchmarking 3D Spatial and Temporal Reasoning via Closed-Loop Action and Active Perception',
-          description: 'Under review · CCF-A. A benchmark for 3D spatial and temporal reasoning through closed-loop action and active perception.',
-          link: 'https://zk-yuan.github.io/spaceact/',
+          description: 'Under review at CVPR · CCF-A. The arXiv preprint (2610.38405) presents an interactive benchmark for 3D spatiotemporal reasoning.',
+          link: 'https://arxiv.org/abs/2610.38405',
         },
+      ],
+    },
+    skills: {
+      heading: 'Skills & certifications',
+      groups: [
+        { title: 'Evaluation & data', items: ['Agent trace cleaning and failure attribution', 'Benchmark and rubric design', 'Machine–human review', 'SFT demonstration selection and reward design'] },
+        { title: 'Engineering & tools', items: ['Python, SQL, Docker', 'Harbor / Nexus', 'FFmpeg / ffprobe video validation', 'VLM scoring and Figma prototyping'] },
+        { title: 'Research methods', items: ['Counterfactual experiments', 'Comparative model evaluation', 'Measurement validity and annotation agreement audits'] },
+        { title: 'Language & certifications', items: ['IELTS 7.0', 'Salesforce professional certification', 'Google Digital Marketing & E-commerce foundational coursework'] },
       ],
     },
     contact: {

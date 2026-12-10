@@ -7,6 +7,8 @@ type Props = { t: Content; lang: Lang; reducedMotion: boolean };
 
 export default function Projects({ t, lang, reducedMotion }: Props) {
   const tight = lang === 'en' ? 'tracking-[-0.06em]' : 'tracking-tight';
+  const featured = t.projects.items.filter((project) => project.visual);
+  const additional = t.projects.items.filter((project) => !project.visual);
 
   return (
     <section id="projects" className="w-full px-6 pt-24 pb-16 md:px-10 md:pt-28 md:pb-24 lg:px-14">
@@ -18,7 +20,7 @@ export default function Projects({ t, lang, reducedMotion }: Props) {
         </h2>
 
         <div className="mt-14 space-y-16 md:mt-20 lg:space-y-32">
-          {t.projects.items.map((project, i) => (
+          {featured.map((project, i) => (
             <ProjectRow
               key={project.name}
               project={project}
@@ -28,6 +30,14 @@ export default function Projects({ t, lang, reducedMotion }: Props) {
             />
           ))}
         </div>
+
+        {additional.length > 0 && (
+          <div className="mt-16 grid gap-4 md:mt-20 md:grid-cols-2 lg:mt-24 xl:grid-cols-3">
+            {additional.map((project, i) => (
+              <ProjectRow key={project.name} project={project} index={i} more={t.projects.more} reducedMotion={reducedMotion} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -51,21 +61,23 @@ function ProjectRow({
   return (
     <article
       ref={ref}
-      className={`grid lg:grid-cols-2 gap-10 lg:gap-16 items-center ${
-        reducedMotion ? '' : 'transition-all duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
-      } ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+      className={`min-w-0 ${
+        project.visual ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16' : 'rounded-sm border border-white/20 bg-black/45 p-5 sm:p-6'
+      } ${reducedMotion ? '' : 'transition-all duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)]'}
+        ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
     >
-      <div
-        className={`aspect-[16/10] border border-white/25 bg-black/50 rounded-sm overflow-hidden p-4 sm:p-6 ${
-          flipped ? 'lg:order-2' : ''
-        }`}
-      >
-        <ProjectVisualView kind={project.visual} />
-      </div>
+      {project.visual && (
+        <div
+          className={`aspect-[16/10] border border-white/25 bg-black/50 rounded-sm overflow-hidden p-4 sm:p-6 ${
+            flipped ? 'lg:order-2' : ''
+          }`}
+        >
+          <ProjectVisualView kind={project.visual} />
+        </div>
+      )}
 
-      <div>
-        <p className="text-white text-xs font-medium tracking-[0.3em]">{String(index + 1).padStart(2, '0')}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-3">
           <h3 className="text-white text-2xl sm:text-3xl font-semibold tracking-tight">{project.name}</h3>
           {project.badge && (
             <span className="bg-white text-black text-xs font-medium px-2.5 py-1 rounded-sm">{project.badge}</span>
@@ -80,9 +92,9 @@ function ProjectRow({
         {project.stats && (
           <dl className="mt-6 grid grid-cols-3 border-y border-white/25">
             {project.stats.map((stat) => (
-              <div key={stat.label} className="py-4 pr-2">
-                <dt className="text-white/70 text-xs font-light">{stat.label}</dt>
-                <dd className="mt-1 text-white text-2xl sm:text-3xl font-normal tracking-tight">{stat.value}</dd>
+              <div key={stat.label} className="flex min-w-0 flex-col py-4 pr-2">
+                <dt className="break-words text-white/75 text-xs font-light">{stat.label}</dt>
+                <dd className="mt-auto pt-1 text-xl font-normal tracking-tight text-white sm:text-2xl">{stat.value}</dd>
               </div>
             ))}
           </dl>

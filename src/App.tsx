@@ -9,6 +9,7 @@ import Timeline from './components/Timeline';
 import OtherExperience from './components/OtherExperience';
 import Projects from './components/Projects';
 import Achievements from './components/Achievements';
+import Skills from './components/Skills';
 
 function initialLang(): Lang {
   const saved = localStorage.getItem('lang');
@@ -43,6 +44,7 @@ export default function App() {
         <OtherExperience t={t} />
         <Projects t={t} lang={lang} reducedMotion={reducedMotion} />
         <Achievements t={t} lang={lang} />
+        <Skills skills={t.skills} />
         <Contact t={t} />
       </main>
     </>
