@@ -144,7 +144,7 @@ export const content: Record<Lang, Content> = {
           ],
         },
         {
-          period: '2020 — 2024',
+          period: '2022.08 — 2024.08',
           title: '测试开发工程师',
           org: 'Veeva Systems',
           unit: 'Global CRM',
@@ -427,7 +427,7 @@ export const content: Record<Lang, Content> = {
           ],
         },
         {
-          period: '2020 — 2024',
+          period: 'Aug 2022 — Aug 2024',
           title: 'Software Development Engineer in Test',
           org: 'Veeva Systems',
           unit: 'Global CRM',
